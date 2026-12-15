@@ -2,13 +2,14 @@
 
 ## Current state
 
-Phase 3 (Users module) has been implemented and tested. The full assignment is
-not complete.
+Phases 1 through 4 have been implemented and verified at the documented
+levels. The full assignment is not complete.
 
 - The solution and approved projects have been scaffolded.
 - The Users module, Users contract, Users endpoints, and focused Users tests
   have been implemented.
-- WorkItems has not been implemented.
+- The WorkItems module, create/list flows, and focused WorkItems tests have
+  been implemented.
 - Final full-API, documentation, and assignment-completion verification has not
   occurred.
 
@@ -54,8 +55,8 @@ not complete.
 - **Verified — scope exclusions:** Source and project inspection found no
   MediatR package/reference, custom command/query dispatcher, or
   reflection-based query dispatcher.
-- **Not applicable — WorkItems endpoint discovery behavior:** no WorkItems
-  endpoints exist yet; only the assembly-discovery configuration is complete.
+- **Verified — WorkItems endpoint discovery:** WorkItems integration tests
+  exercised the WorkItems routes through the configured assembly discovery.
 
 ## Phase 3 evidence
 
@@ -81,6 +82,36 @@ not complete.
 - **Verified — endpoint integration behavior:** the Users endpoint subset
   passed 5/5 tests for create/get, invalid input, duplicate username, missing
   user, and invalid GUID.
+
+## Phase 4 evidence
+
+- **Verified — WorkItem domain:** `WorkItem`, `WorkItemId`, and `WorkItemName`
+  are implemented inside `Task.WorkItems`.
+- **Verified — name validation:** focused tests passed for required
+  whitespace/empty input, trimming, acceptance at 200 characters, and rejection
+  at 201 characters.
+- **Verified — in-memory store:** `InMemoryWorkItemStore` uses a
+  `ConcurrentDictionary<Guid, WorkItemDto>` and is registered through module
+  DI for shared in-memory state.
+- **Verified — assignee contract:** `CreateWorkItemCommandHandler` uses
+  `IUserLookup` and does not depend on Users domain or infrastructure types.
+- **Verified — unknown assignee:** command tests and the `POST /work-items`
+  integration test passed for the assignee-not-found application outcome;
+  the endpoint maps that outcome to `404`.
+- **Verified — list query boundary:** `GetWorkItemsByAssigneeQueryHandler`
+  depends only on `IWorkItemReadStore` and does not call `IUserLookup`.
+- **Verified — empty results:** store, query, and endpoint tests passed for no
+  matching work items; the endpoint returns `200` with an empty collection.
+- **Verified — `POST /work-items` integration behavior:** tests passed for
+  `201`, `400`, and unknown-assignee `404`.
+- **Verified — `GET /work-items` integration behavior:** tests passed for
+  matching work items, `200` with no matches, and `400` for a missing or invalid
+  `assigneeId`.
+- **Verified — project references:** `dotnet list
+  src/Task.WorkItems/Task.WorkItems.csproj reference` listed only
+  `Task.Users.Contracts` and `Task.Cqrs`; there is no `Task.Users` reference.
+- **Verified — full test result:** `dotnet test --no-restore -m:1` passed 45/45
+  tests with 0 failures and 0 skipped.
 
 ## Commands and actual results
 
@@ -131,6 +162,18 @@ curl --silent --show-error --output /tmp/jtl-users-phase3.txt --write-out '%{htt
 The host started, FastEndpoints registered 2 endpoints, and the request
 returned `404`.
 
+```text
+dotnet test --no-restore -m:1
+```
+
+Passed 45/45 tests with 0 failures and 0 skipped in 608 ms.
+
+```text
+dotnet list src/Task.WorkItems/Task.WorkItems.csproj reference
+```
+
+Listed only `Task.Users.Contracts` and `Task.Cqrs`.
+
 ## Plan completeness
 
 The recorded plan includes:
@@ -152,15 +195,13 @@ The recorded plan includes:
 
 ## Not yet verified
 
-- WorkItems implementation and behavior.
+- Final cross-module API review after all implementation refinements.
 - Full four-endpoint integration behavior.
-- WorkItems endpoint discovery.
 - Final full-assignment HTTP verification.
-- Final README and AI-journey documentation verification.
-- Test behavior outside the focused Users suite.
+- Final README.
+- `requests.http`.
+- Final AI-journey documentation verification.
 - Exact FastEndpoints validation and problem-response bodies.
-- Route/query GUID model-binding behavior.
-- DI and runtime behavior for future WorkItems handlers and stores.
 - Final package and source review across the completed assignment.
 
 ## Missing records
@@ -173,6 +214,7 @@ The recorded plan includes:
 
 ## Reviewer notes
 
-Phase 3 demonstrates implemented Users behavior and focused verification. The
-reviewer should not treat this as proof that WorkItems, the complete API, final
-HTTP behavior, or final documentation has been implemented.
+Phases 1-4 demonstrate implemented Users and WorkItems behavior with focused
+and full test verification. The reviewer should not treat this as proof that
+the final API review, README, `requests.http`, or final HTTP verification has
+been completed.

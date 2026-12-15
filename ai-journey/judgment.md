@@ -155,8 +155,8 @@ reconsidered if real product constraints are provided.
   the Users and WorkItems assemblies with automatic discovery disabled.
 - **Verified:** No MediatR package/reference, custom dispatcher, or
   reflection-based query dispatcher exists.
-- **Not applicable:** WorkItems endpoint discovery has not been exercised
-  because no WorkItems endpoints have been implemented.
+- **Verified:** WorkItems endpoints were discovered and exercised by the
+  WorkItems integration tests.
 
 ### Phase 3
 
@@ -181,14 +181,41 @@ reconsidered if real product constraints are provided.
 - **Verified:** The integration host resolved the Users services and discovered
   the two Users endpoints.
 
+### Phase 4
+
+- **Verified:** The WorkItem domain contains `WorkItem`, `WorkItemId`, and
+  `WorkItemName`, with the assignee stored as `Guid`.
+- **Verified:** Work-item names are required after trimming and limited to 200
+  characters; focused tests accepted 200 characters and rejected 201.
+- **Verified:** `InMemoryWorkItemStore` uses `ConcurrentDictionary` and is
+  registered through WorkItems module DI as shared in-memory state.
+- **Verified:** `CreateWorkItemCommandHandler` uses the `IUserLookup` contract
+  and the write repository.
+- **Verified:** An unknown non-empty assignee produces the explicit
+  assignee-not-found outcome and maps to `404` in `POST /work-items`
+  integration tests.
+- **Verified:** `GetWorkItemsByAssigneeQueryHandler` depends only on
+  `IWorkItemReadStore` and does not call `IUserLookup`.
+- **Verified:** Empty list store/query behavior and HTTP behavior return an
+  empty collection with `200`, including for an unknown user ID.
+- **Verified:** `POST /work-items` integration tests cover `201`, `400`, and
+  `404`.
+- **Verified:** `GET /work-items` integration tests cover matching results,
+  empty results, and missing/invalid `assigneeId` with `400`.
+- **Verified:** `Task.WorkItems` references only `Task.Users.Contracts` and
+  `Task.Cqrs`; no `Task.Users` reference exists.
+- **Verified:** `dotnet test --no-restore -m:1` passed 45/45 tests, with 0
+  failures and 0 skipped, in 608 ms.
+
 ### Remaining scope
 
-- **Not yet verified:** WorkItems implementation, DI, and endpoint behavior.
-- **Not yet verified:** Complete four-endpoint API behavior.
+- **Not yet verified:** Final cross-module API review.
+- **Not yet verified:** Complete final four-endpoint API verification.
 - **Not yet verified:** Final HTTP response bodies and complete validation
   behavior.
-- **Not yet verified:** Final full-suite results and final source review.
-- **Not yet verified:** Final README and complete AI journey.
+- **Not yet verified:** Final README and `requests.http`.
+- **Not yet verified:** Final HTTP verification.
+- **Not yet verified:** Final source and AI-journey review.
 
 ## Commands used
 
@@ -204,11 +231,13 @@ dotnet test tests/Task.Tests/Task.Tests.csproj --filter "FullyQualifiedName~Task
 dotnet test tests/Task.Tests/Task.Tests.csproj --filter "FullyQualifiedName~Task.Tests.Users.UsersEndpointTests" --no-restore
 dotnet run --no-build --project src/Task.Api/Task.Api.csproj --urls http://127.0.0.1:5090
 curl --silent --show-error --output /tmp/jtl-users-phase3.txt --write-out '%{http_code}\n' http://127.0.0.1:5090/users/00000000-0000-0000-0000-000000000001
+dotnet test --no-restore -m:1
+dotnet list src/Task.WorkItems/Task.WorkItems.csproj reference
 ```
 
 ## Current status
 
-Phases 1, 2, and the Users scope of Phase 3 are implemented and verified at the
-levels documented above. The full assignment is not complete; WorkItems, final
-full-API verification, final HTTP verification, final documentation, and final
-review remain unverified.
+Phases 1-4 are implemented and verified at the levels documented above. The
+full assignment is not complete; final cross-module API review, README,
+`requests.http`, final HTTP verification, and final documentation review remain
+unverified.
