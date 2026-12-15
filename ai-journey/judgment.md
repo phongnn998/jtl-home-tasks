@@ -234,11 +234,27 @@ reconsidered if real product constraints are provided.
   not use exceptions.
 - **Verified:** `Task.WorkItems` does not reference `Task.Users`.
 
+### Phase 6
+
+- **Verified:** `dotnet build --no-restore -m:1` succeeded with 0 warnings and
+  0 errors.
+- **Verified:** `dotnet test --no-restore -m:1` passed 46/46 tests with 0
+  failures and 0 skipped.
+- **Verified:** A root `requests.http` file exists with all four operations and
+  representative failure cases.
+- **Verified:** The passing suite includes domain, handler, repository,
+  concurrency, and integration coverage.
+- **Verified:** Test-state isolation was demonstrated with separate hosts,
+  where a user created in one host was absent from another.
+- **Verified:** Tests create their own generated inputs and do not depend on
+  prior test order.
+- **Verified:** All four routes and required success/error status codes are
+  covered.
+
 ### Remaining scope
 
-- **Not yet verified:** Phase 6 final test and endpoint verification review.
 - **Not yet verified:** Final cross-module API review.
-- **Not yet verified:** Final README and `requests.http`.
+- **Not yet verified:** Final README.
 - **Not yet verified:** Manual `requests.http` verification.
 - **Not yet verified:** Final source and AI-journey review.
 
@@ -259,11 +275,13 @@ curl --silent --show-error --output /tmp/jtl-users-phase3.txt --write-out '%{htt
 dotnet test --no-restore -m:1
 dotnet list src/Task.WorkItems/Task.WorkItems.csproj reference
 dotnet build --no-restore -m:1
+dotnet restore
+dotnet test --no-restore -m:1
 ```
 
 ## Current status
 
-Phases 1-5 are implemented and verified at the levels documented above. The
-full assignment is not complete; Phase 6, final cross-module API review,
-README, `requests.http`, manual HTTP verification, and final documentation
-review remain unverified.
+Phases 1-6 are implemented and verified at the levels documented above. The
+full assignment is not complete; final cross-module API review, README, manual
+`requests.http` verification, and final documentation review remain
+unverified.

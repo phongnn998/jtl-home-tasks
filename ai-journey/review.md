@@ -2,7 +2,7 @@
 
 ## Current state
 
-Phases 1 through 5 have been implemented and verified at the documented
+Phases 1 through 6 have been implemented and verified at the documented
 levels. The full assignment is not complete.
 
 - The solution and approved projects have been scaffolded.
@@ -150,6 +150,26 @@ levels. The full assignment is not complete.
 - **Verified — module boundary:** `Task.WorkItems` references
   `Task.Users.Contracts` and `Task.Cqrs`; it does not reference `Task.Users`.
 
+## Phase 6 evidence
+
+- **Verified — build:** `dotnet build --no-restore -m:1` succeeded with 0
+  warnings and 0 errors.
+- **Verified — full test suite:** `dotnet test --no-restore -m:1` passed 46/46
+  tests with 0 failures and 0 skipped.
+- **Verified — request collection:** `requests.http` exists at the repository
+  root and contains exercises for all four routes and representative failure
+  cases.
+- **Verified — test categories:** domain, handler, repository, concurrency, and
+  HTTP integration tests all passed in the full suite.
+- **Verified — state isolation:** an integration test starts separate API hosts
+  and verifies a user created in one host is not present in the other.
+- **Verified — order independence:** integration tests use generated usernames
+  and IDs and create their required state within each scenario rather than
+  relying on prior test execution.
+- **Verified — route and status coverage:** all four routes and all required
+  `201`, `200`, `400`, `404`, and `409` branches are covered by the passing
+  suite.
+
 ## Commands and actual results
 
 ```text
@@ -211,6 +231,15 @@ dotnet list src/Task.WorkItems/Task.WorkItems.csproj reference
 
 Listed only `Task.Users.Contracts` and `Task.Cqrs`.
 
+```text
+dotnet restore
+dotnet build --no-restore -m:1
+dotnet test --no-restore -m:1
+```
+
+Restore found all projects up to date. Build succeeded with 0 warnings and 0
+errors. Tests passed 46/46 with 0 failures and 0 skipped.
+
 ## Plan completeness
 
 The recorded plan includes:
@@ -232,10 +261,8 @@ The recorded plan includes:
 
 ## Not yet verified
 
-- Phase 6 final test and endpoint verification review.
 - Final cross-module API review after all implementation refinements.
 - Final README.
-- `requests.http`.
 - Manual `requests.http` verification.
 - Final AI-journey documentation verification.
 - Exact FastEndpoints validation and problem-response bodies.
@@ -251,7 +278,7 @@ The recorded plan includes:
 
 ## Reviewer notes
 
-Phases 1-5 demonstrate implemented Users and WorkItems behavior with focused
+Phases 1-6 demonstrate implemented Users and WorkItems behavior with focused
 and full test verification. The reviewer should not treat this as proof that
-Phase 6, the final API review, README, `requests.http`, manual HTTP
-verification, or final documentation verification has been completed.
+the final API review, README, manual `requests.http` verification, or final
+documentation verification has been completed.

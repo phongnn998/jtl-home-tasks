@@ -1,0 +1,75 @@
+@baseUrl = http://localhost:5000
+
+### Create user
+# @name createUser
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "username": "alex"
+}
+
+### Get created user
+GET {{baseUrl}}/users/{{createUser.response.body.$.id}}
+
+### Invalid username
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "username": "   "
+}
+
+### Duplicate username
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "username": "ALEX"
+}
+
+### Invalid user ID
+GET {{baseUrl}}/users/not-a-guid
+
+### Unknown user
+GET {{baseUrl}}/users/00000000-0000-0000-0000-000000000001
+
+### Create work item
+# @name createWorkItem
+POST {{baseUrl}}/work-items
+Content-Type: application/json
+
+{
+  "name": "Prepare release",
+  "assigneeId": "{{createUser.response.body.$.id}}"
+}
+
+### Invalid work item
+POST {{baseUrl}}/work-items
+Content-Type: application/json
+
+{
+  "name": " ",
+  "assigneeId": "{{createUser.response.body.$.id}}"
+}
+
+### Unknown assignee
+POST {{baseUrl}}/work-items
+Content-Type: application/json
+
+{
+  "name": "Unknown assignment",
+  "assigneeId": "00000000-0000-0000-0000-000000000001"
+}
+
+### Get matching work items
+GET {{baseUrl}}/work-items?assigneeId={{createUser.response.body.$.id}}
+
+### No work items for unknown user
+GET {{baseUrl}}/work-items?assigneeId=00000000-0000-0000-0000-000000000001
+
+### Missing assigneeId
+GET {{baseUrl}}/work-items
+
+### Invalid assigneeId
+GET {{baseUrl}}/work-items?assigneeId=not-a-guid
