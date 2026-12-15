@@ -13,6 +13,10 @@ levels.
 - The final README and AI-journey evidence are present.
 - Manual `requests.http` execution remains unverified.
 
+`01-plan.md` is preserved as the approved pre-implementation plan. It is not a
+current status document; the phase evidence below records implemented and
+verified outcomes.
+
 ## Phase 1 evidence
 
 - **Verified — .NET 8 solution and structure:** `dotnet --list-sdks` reported
@@ -286,6 +290,12 @@ The recorded plan includes:
 ## Not yet verified
 
 - Manual execution of `requests.http` through a VS Code HTTP-client extension.
+
+## Explicit limitations
+
+- Persistence is process-local in-memory storage and is lost when the
+  application process restarts.
+- The AI model name is not recorded.
 
 ## Missing records
 

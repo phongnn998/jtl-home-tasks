@@ -110,8 +110,9 @@ documented consistently.
 Endpoint classes may need to be public for FastEndpoints discovery, while
 domain, application, repository, read-store, and infrastructure implementations
 remain internal where practical. This balances framework discovery with module
-encapsulation, but the actual visibility requirement still needs runtime
-verification.
+encapsulation. The endpoint classes are public, integration tests discovered and
+called all four routes, and internal module implementation types remain hidden
+where practical.
 
 ### Small `Task.Cqrs` project
 
@@ -273,6 +274,7 @@ reconsidered if real product constraints are provided.
 - `requests.http` was created but was not executed manually through a VS Code
   HTTP-client extension. Its contract was covered by automated integration
   tests and direct HTTP probing.
+- The AI model name is not recorded.
 - Authentication, authorization, durable storage, metrics, tracing,
   containerization, and work-item lifecycle management are outside scope.
 

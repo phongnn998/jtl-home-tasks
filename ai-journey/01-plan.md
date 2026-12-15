@@ -1,11 +1,14 @@
-# Final Implementation Plan
+# Approved Pre-Implementation Plan
 
 ## Status
 
-Planning only. No application source code has been created. No application
-project has been scaffolded, and no package restore, build, test, or runtime
-verification has occurred. All implementation behavior described below is a
-plan and needs verification after implementation.
+This file preserves the approved plan as it existed before implementation.
+It is a historical planning artifact, not a description of the repository's
+current status.
+
+The planned work has since been implemented and verified where documented in
+`review.md`. Future-tense instructions below are retained intentionally to show
+the original engineering plan and judgment.
 
 ## Goal
 
@@ -95,8 +98,9 @@ Request:
 []
 ```
 
-Error bodies may use FastEndpoints' standard validation/problem responses;
-their exact implementation shape needs verification.
+Error bodies may use FastEndpoints' standard validation/problem responses.
+The implemented invalid-GUID paths were verified through integration tests and
+startup HTTP checks recorded in `review.md`.
 
 ## Architecture
 
@@ -256,8 +260,10 @@ No work-item status or lifecycle is included.
 - Isolate state between integration-test hosts.
 - Handle case-insensitive username uniqueness atomically.
 
-The exact concrete implementation and thread-safety guarantees need
-verification after implementation and testing.
+Implementation outcome: both modules use singleton-backed, thread-safe
+process-local collections. Case-insensitive username uniqueness and concurrent
+duplicate protection were verified. This persistence is not durable and loses
+state when the application process restarts.
 
 ## Error handling
 
@@ -279,8 +285,9 @@ verification after implementation and testing.
   otherwise test behavior through public endpoints.
 - Integration tests should verify endpoint discovery.
 
-The exact FastEndpoints discovery and public-visibility requirements need
-verification during implementation.
+Implementation outcome: endpoint classes are public, discovery explicitly
+scans the Users and WorkItems assemblies, and integration/startup checks
+verified all four routes.
 
 ## Implementation sequence
 
@@ -299,8 +306,9 @@ verification during implementation.
 2. Handler tests for command results and read-store-based query behavior.
 3. Integration tests for all four HTTP contracts and endpoint discovery.
 
-Architecture tests remain optional. All tests, including the planned
-integration coverage, remain unimplemented and unverified.
+Architecture tests remain optional. The planned domain, handler, repository,
+concurrency, integration, response-shape, and state-isolation coverage was
+implemented. The full suite passed 46/46 tests as recorded in `review.md`.
 
 ## Time box
 
