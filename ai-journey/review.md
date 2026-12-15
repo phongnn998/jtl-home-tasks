@@ -2,16 +2,16 @@
 
 ## Current state
 
-Phases 1 through 6 have been implemented and verified at the documented
-levels. The full assignment is not complete.
+Phases 1 through 7 have been implemented and verified at the documented
+levels.
 
 - The solution and approved projects have been scaffolded.
 - The Users module, Users contract, Users endpoints, and focused Users tests
   have been implemented.
 - The WorkItems module, create/list flows, and focused WorkItems tests have
   been implemented.
-- Final full-API, documentation, and assignment-completion verification has not
-  occurred.
+- The final README and AI-journey evidence are present.
+- Manual `requests.http` execution remains unverified.
 
 ## Phase 1 evidence
 
@@ -170,6 +170,22 @@ levels. The full assignment is not complete.
   `201`, `200`, `400`, `404`, and `409` branches are covered by the passing
   suite.
 
+## Phase 7 evidence
+
+- **Verified — restore/build/tests:** final `dotnet restore` reported projects
+  up to date, `dotnet build --no-restore -m:1` succeeded with 0 warnings and 0
+  errors, and `dotnet test --no-restore -m:1` passed 46/46 tests.
+- **Verified — final startup:** `dotnet run --no-build --project
+  src/Task.Api/Task.Api.csproj --urls http://127.0.0.1:5092` started the
+  application and FastEndpoints registered 4 endpoints.
+- **Verified — final probe:** an unknown-user GET returned `404`.
+- **Verified — final source review:** `Task.Cqrs` contains two interfaces;
+  `Task.WorkItems` has no `Task.Users` project reference; no MediatR, EF Core,
+  custom dispatcher, work-item status, or lifecycle implementation was found.
+- **Verified — documentation:** root `README.md` now records architecture,
+  build/run/test commands, API behavior, assumptions, limitations, and the AI
+  journey.
+
 ## Commands and actual results
 
 ```text
@@ -240,6 +256,14 @@ dotnet test --no-restore -m:1
 Restore found all projects up to date. Build succeeded with 0 warnings and 0
 errors. Tests passed 46/46 with 0 failures and 0 skipped.
 
+```text
+dotnet run --no-build --project src/Task.Api/Task.Api.csproj --urls http://127.0.0.1:5092
+curl --silent --show-error --output /tmp/jtl-final-phase7.txt --write-out '%{http_code}\n' http://127.0.0.1:5092/users/00000000-0000-0000-0000-000000000001
+```
+
+FastEndpoints registered 4 endpoints, the host started, and the probe returned
+`404`.
+
 ## Plan completeness
 
 The recorded plan includes:
@@ -261,12 +285,7 @@ The recorded plan includes:
 
 ## Not yet verified
 
-- Final cross-module API review after all implementation refinements.
-- Final README.
-- Manual `requests.http` verification.
-- Final AI-journey documentation verification.
-- Exact FastEndpoints validation and problem-response bodies.
-- Final package and source review across the completed assignment.
+- Manual execution of `requests.http` through a VS Code HTTP-client extension.
 
 ## Missing records
 
@@ -278,7 +297,7 @@ The recorded plan includes:
 
 ## Reviewer notes
 
-Phases 1-6 demonstrate implemented Users and WorkItems behavior with focused
-and full test verification. The reviewer should not treat this as proof that
-the final API review, README, manual `requests.http` verification, or final
-documentation verification has been completed.
+Phases 1-7 demonstrate implemented Users and WorkItems behavior, automated
+verification, final startup evidence, and completed documentation. Only
+manual execution of `requests.http` remains unverified; automated integration
+tests and direct HTTP probes cover the endpoint contract.

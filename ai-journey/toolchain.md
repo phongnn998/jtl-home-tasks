@@ -1,38 +1,59 @@
 # Toolchain
 
-## Recorded tools
+## AI tooling
 
-- **AI assistant in VS Code using Copilot SDK**
-  - Used to review the assignment and iteratively refine the implementation
-    plan.
-- **Web URL fetch**
-  - Used once to read the official raw `instructions.md` and top-level
-    `README.md`.
-  - The two official files were accessible, so their contents were not
-    guessed.
-- **Workspace file inspection**
-  - Used to inspect the AI-journey directory and `01-plan.md`.
-- **Workspace file search**
-  - Used to find AI-journey files and review content for contradictions and
-    stale references.
-- **Patch-based editing**
-  - Used to create and update AI-journey planning documents.
-- **Chat renaming**
-  - The planning chat was titled `Assignment architecture analysis`.
+- **AI assistant:** Copilot SDK in VS Code.
+- **Model:** not recorded.
+- **MCP servers:** None used.
+- **AI skills:** None used.
 
-## Recorded models
+## Tools used
 
-- AI model name: **not recorded**
+- Web URL retrieval for the two official assignment documents.
+- NuGet package pages and package indexes to select a .NET 8-compatible
+  FastEndpoints version.
+- Workspace file inspection and search.
+- Patch-based source and documentation editing.
+- Bash for:
+  - `dotnet new`
+  - `dotnet sln`
+  - `dotnet add reference`
+  - `dotnet add package`
+  - `dotnet restore`
+  - `dotnet build`
+  - `dotnet test`
+  - `dotnet run`
+  - `curl`
+  - a temporary Python HTTP probe during API verification
 
-## Recorded MCP servers
+## Project toolchain
 
-- **None used**
+- .NET SDK used for final verification: available SDK includes `8.0.428`.
+- Target framework: `net8.0`.
+- FastEndpoints: `7.2.0`.
+- Test framework: xUnit `2.5.3`.
+- Test SDK: `Microsoft.NET.Test.Sdk 17.8.0`.
+- Test runner adapter: `xunit.runner.visualstudio 2.5.3`.
+- HTTP integration testing: `Microsoft.AspNetCore.Mvc.Testing 8.0.34`.
 
-## Recorded AI skills
+## Final verification commands
 
-- **None used**
+```text
+dotnet restore
+dotnet build --no-restore -m:1
+dotnet test --no-restore -m:1
+dotnet run --no-build --project src/Task.Api/Task.Api.csproj --urls http://127.0.0.1:5092
+curl --silent --show-error --output /tmp/jtl-final-phase7.txt --write-out '%{http_code}\n' http://127.0.0.1:5092/users/00000000-0000-0000-0000-000000000001
+```
 
-## Verification tools
+Actual final results:
 
-None used. No package restore, project build, test run, application startup, or
-HTTP request was performed during this planning work.
+- Restore: all projects up to date.
+- Build: 0 warnings, 0 errors.
+- Tests: 46 passed, 0 failed, 0 skipped.
+- Startup: FastEndpoints registered 4 endpoints and the host started.
+- Probe: the unknown user request returned `404`.
+
+`requests.http` was created but not executed manually through a VS Code
+HTTP-client extension; automated integration tests and direct HTTP probes
+covered the API contract.

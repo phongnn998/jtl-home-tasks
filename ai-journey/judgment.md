@@ -251,12 +251,30 @@ reconsidered if real product constraints are provided.
 - **Verified:** All four routes and required success/error status codes are
   covered.
 
-### Remaining scope
+### Phase 7
 
-- **Not yet verified:** Final cross-module API review.
-- **Not yet verified:** Final README.
-- **Not yet verified:** Manual `requests.http` verification.
-- **Not yet verified:** Final source and AI-journey review.
+- **Verified:** Final `dotnet restore` reported all projects up to date.
+- **Verified:** Final `dotnet build --no-restore -m:1` succeeded with 0 warnings
+  and 0 errors.
+- **Verified:** Final `dotnet test --no-restore -m:1` passed 46/46 tests.
+- **Verified:** Final host startup registered 4 endpoints and returned `404`
+  for an unknown user probe.
+- **Verified:** The final source/reference review found `Task.Cqrs` limited to
+  two interfaces, no `Task.Users` reference from `Task.WorkItems`, no MediatR,
+  no EF Core, no custom dispatcher, and no work-item status implementation.
+- **Verified:** `README.md` documents the architecture, API, run/build/test
+  commands, trade-offs, and `requests.http`.
+
+### Known limitations
+
+- The singleton in-memory stores are process-local and lose all data on
+  restart; they are not a production persistence design.
+- The query/command delivery style is intentionally hybrid.
+- `requests.http` was created but was not executed manually through a VS Code
+  HTTP-client extension. Its contract was covered by automated integration
+  tests and direct HTTP probing.
+- Authentication, authorization, durable storage, metrics, tracing,
+  containerization, and work-item lifecycle management are outside scope.
 
 ## Commands used
 
@@ -277,11 +295,13 @@ dotnet list src/Task.WorkItems/Task.WorkItems.csproj reference
 dotnet build --no-restore -m:1
 dotnet restore
 dotnet test --no-restore -m:1
+dotnet run --no-build --project src/Task.Api/Task.Api.csproj --urls http://127.0.0.1:5092
+curl --silent --show-error --output /tmp/jtl-final-phase7.txt --write-out '%{http_code}\n' http://127.0.0.1:5092/users/00000000-0000-0000-0000-000000000001
 ```
 
 ## Current status
 
-Phases 1-6 are implemented and verified at the levels documented above. The
-full assignment is not complete; final cross-module API review, README, manual
-`requests.http` verification, and final documentation review remain
-unverified.
+The implementation, automated verification, and documentation are complete for
+the requested take-home scope. Manual execution of `requests.http` remains
+unverified; the same endpoint contract is covered by integration tests and a
+direct final startup probe.

@@ -222,9 +222,7 @@ instructions.
 
 > Read ai-journey/01-plan.md and inspect the current repository.
 >
-> Act as a senior .NET backend engineer. Do not create or modify application
-> source code yet.
->
+> Act as a senior .NET backend engineer. Do not create or modify application source code yet.
 > Break the approved implementation plan into 5-7 practical phases. Each phase
 > must produce a small, independently verifiable increment and stay within the
 > overall 2-4 hour time box.
@@ -396,3 +394,62 @@ and endpoint discovery, while leaving WorkItems and final verification pending.
 
 > Recod all prompt that i did use so far and store it to ai-journey/prompts.md,
 > so that i can show it to interviewer
+
+## 28. Phase 5 final evidence
+
+> Update only ai-journey/review.md and ai-journey/judgment.md.
+>
+> Record actual Phase 5 evidence for build/test results, FastEndpoints version,
+> endpoint discovery, DI, exact HTTP behavior, response DTO shapes, empty list
+> behavior, GUID errors, duplicate usernames, unknown assignees, and the
+> WorkItems reference boundary.
+>
+> Do not claim manual requests.http verification unless it was performed.
+> Do not claim the entire assignment is complete.
+
+## 29. Exact GET response-shape test
+
+> Do not change production code.
+>
+> Update only the Users integration tests.
+>
+> Add an exact JSON property assertion for the successful GET /users/{id}
+> response. The response must contain exactly id and username.
+>
+> Run dotnet build --no-restore -m:1 and dotnet test --no-restore -m:1.
+
+## 30. Phase 6 implementation
+
+> Implement Phase 6 only from docs/phase-6-tests-and-verification.md.
+>
+> Add or complete requests.http, missing domain/handler/integration tests, and
+> complete HTTP contract coverage. Verify all routes and statuses, exact
+> response fields, empty results, invalid/missing assigneeId, duplicate
+> usernames, unknown resources, concurrent uniqueness, isolated state, and no
+> test-order dependency.
+>
+> Run dotnet restore, dotnet build --no-restore -m:1, and
+> dotnet test --no-restore -m:1.
+
+## 31. Record Phase 6 evidence
+
+> Update only ai-journey/review.md and ai-journey/judgment.md.
+>
+> Record the 46-test result, root requests.http, domain/handler/repository/
+> concurrency/integration coverage, test-state isolation, and route/status
+> coverage.
+>
+> Keep manual requests.http execution pending unless it was performed.
+> Do not claim the final assignment is complete.
+
+## 32. Phase 7 documentation and final review
+
+> Implement Phase 7 only from docs/phase-7-docs-and-final-review.md.
+>
+> Update README.md, ai-journey/prompts.md, ai-journey/toolchain.md,
+> ai-journey/judgment.md, and ai-journey/review.md.
+>
+> Use only evidence from executed commands and tests.
+>
+> Document what AI suggested, what I decided, what was rejected, actual
+> commands and results, and known limitations.
