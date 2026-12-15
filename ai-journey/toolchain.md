@@ -1,11 +1,23 @@
 # Toolchain
 
-## AI tooling
+## AI tools
 
-- **AI assistant:** Copilot SDK in VS Code.
-- **Model:** not recorded.
-- **MCP servers:** None used.
-- **AI skills:** None used.
+- **GitHub Copilot in VS Code**
+  - Used to analyze the assignment, create the implementation plan, implement
+    each phase, generate tests, and review the implementation.
+
+- **OpenAI Codex**
+  - Used to review the plan, challenge architectural decisions, review phase
+    results, and prepare the final submission checklist.
+
+## Models
+
+- MAI Code 2
+
+## Skills and MCP servers
+
+- No additional AI skills were used.
+- No MCP servers were used.
 
 ## Tools used
 
