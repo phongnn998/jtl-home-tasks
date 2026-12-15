@@ -207,14 +207,39 @@ reconsidered if real product constraints are provided.
 - **Verified:** `dotnet test --no-restore -m:1` passed 45/45 tests, with 0
   failures and 0 skipped, in 608 ms.
 
+### Phase 5
+
+- **Verified:** FastEndpoints `7.2.0` is used by the host and module projects.
+- **Verified:** `dotnet build --no-restore -m:1` succeeded with 0 warnings and
+  0 errors.
+- **Verified:** `dotnet test --no-restore -m:1` passed 45/45 tests with 0
+  failures and 0 skipped.
+- **Verified:** A real host startup reported 4 registered endpoints and
+  executed all four routes.
+- **Verified:** DI resolved the modules, command handlers, directly injected
+  query handlers, singleton stores, read-store interfaces, and `IUserLookup`.
+- **Verified:** Both in-memory stores and their interface mappings are
+  singleton-backed; handlers and `IUserLookup` are scoped.
+- **Verified:** Users creation returns `201`, invalid username returns `400`,
+  and duplicate username returns `409`.
+- **Verified:** Users retrieval returns `200`, `400` for an invalid GUID, and
+  `404` for an unknown valid GUID.
+- **Verified:** Work-item creation returns `201`, invalid input returns `400`,
+  and an unknown assignee returns `404`.
+- **Verified:** Work-item listing returns `200` for matches and `200 []` for no
+  matches or an unknown user; missing or invalid `assigneeId` returns `400`.
+- **Verified:** Integration tests assert exact successful User and WorkItem DTO
+  property sets.
+- **Verified:** Expected invalid, duplicate, and not-found business outcomes do
+  not use exceptions.
+- **Verified:** `Task.WorkItems` does not reference `Task.Users`.
+
 ### Remaining scope
 
+- **Not yet verified:** Phase 6 final test and endpoint verification review.
 - **Not yet verified:** Final cross-module API review.
-- **Not yet verified:** Complete final four-endpoint API verification.
-- **Not yet verified:** Final HTTP response bodies and complete validation
-  behavior.
 - **Not yet verified:** Final README and `requests.http`.
-- **Not yet verified:** Final HTTP verification.
+- **Not yet verified:** Manual `requests.http` verification.
 - **Not yet verified:** Final source and AI-journey review.
 
 ## Commands used
@@ -233,11 +258,12 @@ dotnet run --no-build --project src/Task.Api/Task.Api.csproj --urls http://127.0
 curl --silent --show-error --output /tmp/jtl-users-phase3.txt --write-out '%{http_code}\n' http://127.0.0.1:5090/users/00000000-0000-0000-0000-000000000001
 dotnet test --no-restore -m:1
 dotnet list src/Task.WorkItems/Task.WorkItems.csproj reference
+dotnet build --no-restore -m:1
 ```
 
 ## Current status
 
-Phases 1-4 are implemented and verified at the levels documented above. The
-full assignment is not complete; final cross-module API review, README,
-`requests.http`, final HTTP verification, and final documentation review remain
-unverified.
+Phases 1-5 are implemented and verified at the levels documented above. The
+full assignment is not complete; Phase 6, final cross-module API review,
+README, `requests.http`, manual HTTP verification, and final documentation
+review remain unverified.

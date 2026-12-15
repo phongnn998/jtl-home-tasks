@@ -2,7 +2,7 @@
 
 ## Current state
 
-Phases 1 through 4 have been implemented and verified at the documented
+Phases 1 through 5 have been implemented and verified at the documented
 levels. The full assignment is not complete.
 
 - The solution and approved projects have been scaffolded.
@@ -113,6 +113,43 @@ levels. The full assignment is not complete.
 - **Verified — full test result:** `dotnet test --no-restore -m:1` passed 45/45
   tests with 0 failures and 0 skipped.
 
+## Phase 5 evidence
+
+- **Verified — framework version:** FastEndpoints `7.2.0` is used by the API
+  and module projects.
+- **Verified — build:** `dotnet build --no-restore -m:1` succeeded with 0
+  warnings and 0 errors.
+- **Verified — tests:** `dotnet test --no-restore -m:1` passed 45/45 tests with
+  0 failures and 0 skipped.
+- **Verified — endpoint discovery:** FastEndpoints startup reported 4
+  registered endpoints, covering both Users routes and both WorkItems routes.
+- **Verified — dependency injection:** the integration host resolved module
+  registrations, command handlers, directly injected query handlers, singleton
+  stores, read-store interfaces, and `IUserLookup`.
+- **Verified — store lifetimes:** `InMemoryUserStore` and
+  `InMemoryWorkItemStore` and their interface mappings are singleton
+  registrations; handlers and `IUserLookup` are scoped.
+- **Verified — `POST /users`:** tests and startup HTTP checks observed `201`
+  for success, `400` for invalid username, and `409` for a duplicate
+  case-insensitive username.
+- **Verified — `GET /users/{id}`:** tests and startup HTTP checks observed `200`
+  for an existing user, `400` for an invalid GUID, and `404` for an unknown
+  valid GUID.
+- **Verified — `POST /work-items`:** tests and startup HTTP checks observed
+  `201` for success, `400` for invalid input, and `404` for an unknown
+  assignee.
+- **Verified — `GET /work-items`:** matching queries returned `200` with items;
+  no matches and unknown users returned `200` with `[]`; missing or invalid
+  `assigneeId` returned `400`.
+- **Verified — response shapes:** integration tests assert successful User
+  responses contain exactly `id` and `username`; successful WorkItem responses
+  contain exactly `id`, `name`, and `assigneeId`; list items use the WorkItem
+  DTO shape.
+- **Verified — expected business outcomes:** invalid, duplicate, and not-found
+  paths use application outcomes and endpoint mapping rather than exceptions.
+- **Verified — module boundary:** `Task.WorkItems` references
+  `Task.Users.Contracts` and `Task.Cqrs`; it does not reference `Task.Users`.
+
 ## Commands and actual results
 
 ```text
@@ -195,11 +232,11 @@ The recorded plan includes:
 
 ## Not yet verified
 
+- Phase 6 final test and endpoint verification review.
 - Final cross-module API review after all implementation refinements.
-- Full four-endpoint integration behavior.
-- Final full-assignment HTTP verification.
 - Final README.
 - `requests.http`.
+- Manual `requests.http` verification.
 - Final AI-journey documentation verification.
 - Exact FastEndpoints validation and problem-response bodies.
 - Final package and source review across the completed assignment.
@@ -214,7 +251,7 @@ The recorded plan includes:
 
 ## Reviewer notes
 
-Phases 1-4 demonstrate implemented Users and WorkItems behavior with focused
+Phases 1-5 demonstrate implemented Users and WorkItems behavior with focused
 and full test verification. The reviewer should not treat this as proof that
-the final API review, README, `requests.http`, or final HTTP verification has
-been completed.
+Phase 6, the final API review, README, `requests.http`, manual HTTP
+verification, or final documentation verification has been completed.
