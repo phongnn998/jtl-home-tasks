@@ -1,0 +1,15 @@
+[Bb]in/
+[Oo]bj/
+
+.vs/
+.vscode/
+.idea/
+
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.cache
+*.log
+
+.DS_Store
