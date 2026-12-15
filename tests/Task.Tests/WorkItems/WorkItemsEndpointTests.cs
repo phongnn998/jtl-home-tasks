@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Task.Users.Application.Queries;
 using Task.Users.Endpoints;
@@ -37,6 +38,11 @@ public sealed class WorkItemsEndpointTests
             await createResponse.Content.ReadFromJsonAsync<WorkItemDto>();
         Assert.NotNull(created);
         Assert.Equal("Prepare release", created.Name);
+        await AssertJsonPropertiesAsync(
+            createResponse,
+            "id",
+            "name",
+            "assigneeId");
 
         var listResponse = await _client.GetAsync(
             $"/work-items?assigneeId={user.Id}");
@@ -45,6 +51,23 @@ public sealed class WorkItemsEndpointTests
             await listResponse.Content
                 .ReadFromJsonAsync<IReadOnlyList<WorkItemDto>>();
         Assert.Contains(items!, item => item == created);
+
+        var listJson = await listResponse.Content.ReadAsStringAsync();
+        using var listDocument = JsonDocument.Parse(listJson);
+        Assert.All(
+            listDocument.RootElement.EnumerateArray(),
+            item =>
+            {
+                var actual = item
+                    .EnumerateObject()
+                    .Select(property => property.Name)
+                    .Order()
+                    .ToArray();
+
+                Assert.Equal(
+                    new[] { "assigneeId", "id", "name" },
+                    actual);
+            });
     }
 
     [Fact]
@@ -118,5 +141,21 @@ public sealed class WorkItemsEndpointTests
 
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<UserDto>())!;
+    }
+
+    private static async System.Threading.Tasks.Task AssertJsonPropertiesAsync(
+        HttpResponseMessage response,
+        params string[] expectedProperties)
+    {
+        var json = await response.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(json);
+
+        var actual = document.RootElement
+            .EnumerateObject()
+            .Select(property => property.Name)
+            .Order()
+            .ToArray();
+
+        Assert.Equal(expectedProperties.Order().ToArray(), actual);
     }
 }

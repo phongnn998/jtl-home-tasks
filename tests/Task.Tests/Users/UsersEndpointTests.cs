@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Task.Users.Application.Queries;
 using Task.Users.Endpoints;
@@ -28,11 +29,35 @@ public sealed class UsersEndpointTests : IClassFixture<WebApplicationFactory<Pro
         var created = await createResponse.Content.ReadFromJsonAsync<UserDto>();
         Assert.NotNull(created);
         Assert.Equal(username, created.Username);
+        await AssertJsonPropertiesAsync(
+            createResponse,
+            "id",
+            "username");
 
         var getResponse = await _client.GetAsync($"/users/{created.Id}");
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
         var found = await getResponse.Content.ReadFromJsonAsync<UserDto>();
         Assert.Equal(created, found);
+        await AssertJsonPropertiesAsync(
+            getResponse,
+            "id",
+            "username");
+    }
+
+    private static async System.Threading.Tasks.Task AssertJsonPropertiesAsync(
+        HttpResponseMessage response,
+        params string[] expectedProperties)
+    {
+        var json = await response.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(json);
+
+        var actual = document.RootElement
+            .EnumerateObject()
+            .Select(property => property.Name)
+            .Order()
+            .ToArray();
+
+        Assert.Equal(expectedProperties.Order().ToArray(), actual);
     }
 
     [Fact]
