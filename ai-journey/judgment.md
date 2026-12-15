@@ -128,22 +128,87 @@ but the assignment did not specify them. They are design assumptions rather
 than discovered requirements and should be called out in the README and
 reconsidered if real product constraints are provided.
 
-## Needs verification
+## Implementation evidence
 
-No implementation evidence exists yet. The following require verification:
+### Phase 1
 
-- FastEndpoints package version and API compatibility.
-- Endpoint discovery across the Users and WorkItems assemblies.
-- Dependency injection registration for modules, repositories, read stores,
-  command handlers, and query handlers.
-- Repository thread-safety and atomic, case-insensitive username uniqueness
-  under concurrent requests.
-- Project build.
-- Test execution and coverage of the planned scenarios.
-- Actual HTTP response status codes, response bodies, and validation behavior.
+- **Verified:** The .NET 8 solution contains the approved five source projects
+  and `Task.Tests`.
+- **Verified:** The direct project references match the approved dependency
+  direction.
+- **Verified:** `Task.Tests` references `Task.Api`, `Task.Users`, and
+  `Task.WorkItems`.
+- **Verified:** FastEndpoints is `7.2.0`; HTTP tests use
+  `Microsoft.AspNetCore.Mvc.Testing 8.0.34`, `Microsoft.NET.Test.Sdk 17.8.0`,
+  `xunit 2.5.3`, and `xunit.runner.visualstudio 2.5.3`.
+- **Verified:** `dotnet build Task.sln` succeeded with 0 warnings and 0 errors.
+- **Verified:** The host started on port 5090, registered two endpoints, and
+  answered a Users request with `404`.
+
+### Phase 2
+
+- **Verified:** `Task.Cqrs` contains only `IQuery<TResponse>` and
+  `IQueryHandler<TQuery, TResponse>`.
+- **Verified:** `UsersModule` and `WorkItemsModule` registration extensions
+  exist and are both called by `Program.cs`.
+- **Verified:** FastEndpoints assembly discovery is explicitly configured for
+  the Users and WorkItems assemblies with automatic discovery disabled.
+- **Verified:** No MediatR package/reference, custom dispatcher, or
+  reflection-based query dispatcher exists.
+- **Not applicable:** WorkItems endpoint discovery has not been exercised
+  because no WorkItems endpoints have been implemented.
+
+### Phase 3
+
+- **Verified:** Username trimming and required-value validation passed focused
+  tests.
+- **Verified:** The 200-character maximum passed boundary tests; 201
+  characters were rejected.
+- **Verified:** Tests accepted Unicode, punctuation, and internal spaces,
+  confirming no artificial character-set restriction.
+- **Verified:** Case-insensitive duplicate tests passed.
+- **Verified:** A concurrent duplicate test produced one success and 19
+  duplicate outcomes, demonstrating atomic duplicate protection for that
+  scenario.
+- **Verified:** `IUserReadStore` and the public `IUserLookup` exist; the latter
+  exposes only `Guid` and `CancellationToken`.
+- **Verified:** User creation uses the FastEndpoints command bus, while user
+  retrieval uses the directly injected custom query handler.
+- **Verified:** The query handler depends only on `IUserReadStore` and returns
+  `UserDto?`.
+- **Verified:** The focused Users suite passed 23/23 tests.
+- **Verified:** The Users endpoint integration subset passed 5/5 tests.
+- **Verified:** The integration host resolved the Users services and discovered
+  the two Users endpoints.
+
+### Remaining scope
+
+- **Not yet verified:** WorkItems implementation, DI, and endpoint behavior.
+- **Not yet verified:** Complete four-endpoint API behavior.
+- **Not yet verified:** Final HTTP response bodies and complete validation
+  behavior.
+- **Not yet verified:** Final full-suite results and final source review.
+- **Not yet verified:** Final README and complete AI journey.
+
+## Commands used
+
+```text
+dotnet --list-sdks
+dotnet sln Task.sln list
+dotnet list src/Task.Api/Task.Api.csproj reference
+dotnet list src/Task.Users/Task.Users.csproj reference
+dotnet list src/Task.WorkItems/Task.WorkItems.csproj reference
+dotnet list tests/Task.Tests/Task.Tests.csproj reference
+dotnet build Task.sln
+dotnet test tests/Task.Tests/Task.Tests.csproj --filter "FullyQualifiedName~Task.Tests.Users" --no-restore
+dotnet test tests/Task.Tests/Task.Tests.csproj --filter "FullyQualifiedName~Task.Tests.Users.UsersEndpointTests" --no-restore
+dotnet run --no-build --project src/Task.Api/Task.Api.csproj --urls http://127.0.0.1:5090
+curl --silent --show-error --output /tmp/jtl-users-phase3.txt --write-out '%{http_code}\n' http://127.0.0.1:5090/users/00000000-0000-0000-0000-000000000001
+```
 
 ## Current status
 
-Planning is complete, but no application source code has been created, no
-application project has been scaffolded, and no package restore, build, test,
-or runtime verification has occurred.
+Phases 1, 2, and the Users scope of Phase 3 are implemented and verified at the
+levels documented above. The full assignment is not complete; WorkItems, final
+full-API verification, final HTTP verification, final documentation, and final
+review remain unverified.
